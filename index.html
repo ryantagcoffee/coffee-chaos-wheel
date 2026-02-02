@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Coffee Chaos Wheel ☕🎰</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 20px auto;
+            aspect-ratio: 1;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.3), 
+                        inset 0 0 50px rgba(0,0,0,0.3);
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            left: 50%;
+            top: 0;
+            transform-origin: 0% 100%;
+            overflow: hidden;
+        }
+
+        .wheel-segment-inner {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            left: -100%;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(22.5deg);
+        }
+
+        .wheel-segment span {
+            position: absolute;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 70px;
+            line-height: 1.2;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%) rotate(0deg);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            font-size: 2.5rem;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .center-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.5);
+            transition: all 0.3s ease;
+            z-index: 5;
+        }
+
+        .center-btn:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        .center-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .result-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4rem;
+            line-height: 1.4;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .history {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .history-title {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .history-items {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .history-item {
+            background: rgba(255,255,255,0.05);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            color: #555;
+            font-size: 0.75rem;
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>☕ Coffee Chaos Wheel 🎰</h1>
+            <p class="subtitle">Spin for random coffee adventures!</p>
+        </header>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="video">🎬 Video Ideas</button>
+            <button class="mode-btn" data-mode="challenge">🔥 Challenges</button>
+            <button class="mode-btn" data-mode="brew">☕ Brew Method</button>
+            <button class="mode-btn" data-mode="order">🛒 Café Order</button>
+            <button class="mode-btn" data-mode="chaos">💀 Pure Chaos</button>
+        </div>
+
+        <div class="wheel-container">
+            <div class="pointer">▼</div>
+            <div class="wheel" id="wheel"></div>
+            <button class="center-btn" id="spinBtn">SPIN!</button>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-emoji">☕</div>
+            <div class="result-label">Spin the wheel!</div>
+            <div class="result-text">Your destiny awaits...</div>
+        </div>
+
+        <div class="history">
+            <div class="history-title">Recent Spins</div>
+            <div class="history-items" id="historyItems">
+                <span class="history-item">No spins yet</span>
+            </div>
+        </div>
+
+        <footer>
+            Made with ☕ by Tony for <a href="https://instagram.com/ryantagcoffee">@ryantagcoffee</a>
+        </footer>
+    </div>
+
+    <script>
+        const wheelData = {
+            video: {
+                emoji: '🎬',
+                label: 'Video Idea',
+                items: [
+                    { text: 'Blind Taste Test', color: '#FF6B6B' },
+                    { text: '$5 vs $50 Coffee', color: '#4ECDC4' },
+                    { text: 'Worst Rated Beans', color: '#45B7D1' },
+                    { text: 'Only Espresso Day', color: '#96CEB4' },
+                    { text: 'Subscriber Picks', color: '#FFEAA7' },
+                    { text: 'Gas Station Coffee', color: '#DDA0DD' },
+                    { text: 'Vintage Method', color: '#98D8C8' },
+                    { text: 'Speed Challenge', color: '#F7DC6F' }
+                ]
+            },
+            challenge: {
+                emoji: '🔥',
+                label: 'Challenge',
+                items: [
+                    { text: 'No Coffee Till Noon', color: '#E74C3C' },
+                    { text: '10 Espressos', color: '#9B59B6' },
+                    { text: 'Only Decaf Today', color: '#3498DB' },
+                    { text: 'Instant Only Week', color: '#1ABC9C' },
+                    { text: 'Pour Over Every Hour', color: '#F39C12' },
+                    { text: 'Cold Brew in 10 Min', color: '#E91E63' },
+                    { text: 'Blindfold Brewing', color: '#00BCD4' },
+                    { text: 'No Grinder Day', color: '#8BC34A' }
+                ]
+            },
+            brew: {
+                emoji: '☕',
+                label: 'Brew Method',
+                items: [
+                    { text: 'Chemex', color: '#8E44AD' },
+                    { text: 'V60', color: '#2980B9' },
+                    { text: 'AeroPress', color: '#27AE60' },
+                    { text: 'French Press', color: '#D35400' },
+                    { text: 'Moka Pot', color: '#C0392B' },
+                    { text: 'Turkish', color: '#7D3C98' },
+                    { text: 'Siphon', color: '#2E86AB' },
+                    { text: 'Cold Brew', color: '#17A589' }
+                ]
+            },
+            order: {
+                emoji: '🛒',
+                label: 'Café Order',
+                items: [
+                    { text: 'Oat Milk Latte', color: '#F8B500' },
+                    { text: 'Red Eye', color: '#D63031' },
+                    { text: 'Dirty Chai', color: '#6C5CE7' },
+                    { text: 'Affogato', color: '#00B894' },
+                    { text: 'Cortado', color: '#E17055' },
+                    { text: 'Flat White', color: '#74B9FF' },
+                    { text: 'Vietnamese Iced', color: '#A29BFE' },
+                    { text: 'Nitro Cold Brew', color: '#55A3FF' }
+                ]
+            },
+            chaos: {
+                emoji: '💀',
+                label: 'Chaos Mode',
+                items: [
+                    { text: 'Add Hot Sauce', color: '#FF0000' },
+                    { text: 'Cheese in Coffee', color: '#FFD700' },
+                    { text: 'Egg Coffee', color: '#FF6347' },
+                    { text: 'Butter Espresso', color: '#DAA520' },
+                    { text: 'Pickle Brine Latte', color: '#32CD32' },
+                    { text: 'Carbonated Coffee', color: '#1E90FF' },
+                    { text: 'Ramen Broth Brew', color: '#FF4500' },
+                    { text: 'Cereal Milk Latte', color: '#FF69B4' }
+                ]
+            }
+        };
+
+        let currentMode = 'video';
+        let isSpinning = false;
+        let currentRotation = 0;
+        let history = [];
+
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const historyItems = document.getElementById('historyItems');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+
+        function createWheel(mode) {
+            const data = wheelData[mode];
+            const segmentAngle = 360 / data.items.length;
+            
+            wheel.innerHTML = '';
+            wheel.style.background = `conic-gradient(${data.items.map((item, i) => 
+                `${item.color} ${i * segmentAngle}deg ${(i + 1) * segmentAngle}deg`
+            ).join(', ')})`;
+
+            data.items.forEach((item, i) => {
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+                segment.style.transform = `rotate(${i * segmentAngle - 90 + segmentAngle/2}deg) skewY(${90 - segmentAngle}deg)`;
+                
+                const span = document.createElement('span');
+                span.textContent = item.text;
+                span.style.transform = `skewY(${-(90 - segmentAngle)}deg) rotate(${segmentAngle/2}deg)`;
+                segment.appendChild(span);
+                
+                wheel.appendChild(segment);
+            });
+        }
+
+        function spin() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.textContent = '...';
+
+            const data = wheelData[currentMode];
+            const segmentAngle = 360 / data.items.length;
+            const randomIndex = Math.floor(Math.random() * data.items.length);
+            const extraSpins = 5 + Math.random() * 3;
+            const targetAngle = 360 * extraSpins + (360 - (randomIndex * segmentAngle + segmentAngle/2));
+            
+            currentRotation += targetAngle;
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const result = data.items[randomIndex];
+                showResult(result.text, data.emoji, data.label);
+                addToHistory(result.text);
+                createConfetti();
+                
+                isSpinning = false;
+                spinBtn.disabled = false;
+                spinBtn.textContent = 'SPIN!';
+            }, 4000);
+        }
+
+        function showResult(text, emoji, label) {
+            resultContainer.classList.add('shake');
+            resultContainer.innerHTML = `
+                <div class="result-emoji">${emoji}</div>
+                <div class="result-label">${label}</div>
+                <div class="result-text">${text}</div>
+            `;
+            setTimeout(() => resultContainer.classList.remove('shake'), 500);
+        }
+
+        function addToHistory(text) {
+            history.unshift(text);
+            if (history.length > 5) history.pop();
+            
+            historyItems.innerHTML = history.map(item => 
+                `<span class="history-item">${item}</span>`
+            ).join('');
+        }
+
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#667eea', '#f5576c'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.cssText = `
+                    position: fixed;
+                    width: 10px;
+                    height: 10px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    left: ${Math.random() * 100}vw;
+                    top: -20px;
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                    animation: confetti-fall ${2 + Math.random() * 2}s linear forwards;
+                    animation-delay: ${Math.random() * 0.5}s;
+                `;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isSpinning) return;
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                createWheel(currentMode);
+                
+                const data = wheelData[currentMode];
+                resultContainer.innerHTML = `
+                    <div class="result-emoji">${data.emoji}</div>
+                    <div class="result-label">Ready!</div>
+                    <div class="result-text">Spin for ${data.label.toLowerCase()}!</div>
+                `;
+            });
+        });
+
+        spinBtn.addEventListener('click', spin);
+
+        // Initialize
+        createWheel(currentMode);
+    </script>
+</body>
+</html>
